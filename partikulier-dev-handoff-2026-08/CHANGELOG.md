@@ -1,5 +1,16 @@
 # Changelog Partikulier
 
+## Release Senior Developer Audit & Refactoring — 29 août 2026
+
+Cette version intègre l'audit de code Senior Developer et la mise en conformité du thème avec le guide officiel Google Search pour l'IA générative (AI Overviews, RAG / Grounding, Agentic UX).
+
+### Correctifs & Refactorisations apportés :
+- **Cache Fichier (`inc/class-cache.php`)** : Sécurisation du test de lifecycle `is_page()` pour éviter l'évaluation précoce sur `after_setup_theme` sans `WP_Query`. Noms de fichiers de cacheMD5 hachés pour éliminer tout risque de collision d'URL. Ajout de filtres pour la compatibilité Polylang.
+- **Sécurité Données Leads (`inc/class-buyer-qualification.php`)** : Prise en charge de la constante `PARTIKULIER_ENCRYPTION_KEY` pour pérenniser le chiffrement AES-256 des numéros de téléphone même en cas de modification des sels `wp_salt()` dans `wp-config.php`.
+- **SEO & Multilingue (`inc/class-seo.php`)** : Prise en charge des templates de page (`is_page_template()`) et filtres `partikulier_noindex_pages` pour les URLs privées traduites.
+- **Back-office Admin (`inc/class-admin-shell.php` & `inc/class-leads-admin.php`)** : Injection CSS admin migrée vers `admin_enqueue_scripts` et `wp_add_inline_style('common', ...)`. Mise en cache transient du test d'existence de la table `pk_password_requests` pour supprimer la requête `SHOW TABLES` au chargement de l'admin.
+- **Validation Runtime Sandbox** : Tests dynamiques validés sur WordPress 6.x + MariaDB + Estatik v4.3.4 + Polylang v3.8.7 avec zéro erreur/notice PHP dans les logs.
+
 ## Release finale de reprise — 20 août 2026
 
 Cette release regroupe le thème WordPress actuellement installé dans le staging local et la refonte du back-office métier. Le shell admin Partikulier possède une Vue d’ensemble, des KPI, des raccourcis, un bandeau commun, un fil d’Ariane, un bouton de retour, un lien « Voir le site », une navigation métier réduite et une zone d’administration technique séparée.

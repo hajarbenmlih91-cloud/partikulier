@@ -428,11 +428,18 @@ class Partikulier_Buyer_Qualification {
 		return strlen( $phone ) >= 8 ? $phone : '';
 	}
 
+	private static function get_encryption_key() {
+		if ( defined( 'PARTIKULIER_ENCRYPTION_KEY' ) && PARTIKULIER_ENCRYPTION_KEY ) {
+			return hash( 'sha256', PARTIKULIER_ENCRYPTION_KEY, true );
+		}
+		return hash( 'sha256', wp_salt( 'secure_auth' ), true );
+	}
+
 	private static function encrypt_phone( $phone ) {
 		if ( ! function_exists( 'openssl_encrypt' ) ) {
 			return '';
 		}
-		$key = hash( 'sha256', wp_salt( 'secure_auth' ), true );
+		$key = self::get_encryption_key();
 		$iv = random_bytes( 16 );
 		$ciphertext = openssl_encrypt( $phone, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv );
 		return base64_encode( $iv . $ciphertext );
@@ -450,7 +457,7 @@ class Partikulier_Buyer_Qualification {
 		if ( false === $payload || strlen( $payload ) <= 16 ) {
 			return '';
 		}
-		$key = hash( 'sha256', wp_salt( 'secure_auth' ), true );
+		$key = self::get_encryption_key();
 		return (string) openssl_decrypt( substr( $payload, 16 ), 'AES-256-CBC', $key, OPENSSL_RAW_DATA, substr( $payload, 0, 16 ) );
 	}
 }
