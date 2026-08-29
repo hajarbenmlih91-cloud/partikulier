@@ -10,6 +10,7 @@
 |---|---|---|
 | `theme-final/partikulier/` | Copie du thème actuellement installé et validé dans le WordPress local | À zipper ou copier dans `wp-content/themes/partikulier/` |
 | `audit-prompts/` | Dix prompts d’audit prêts à copier dans Claude | Audits séparés avec environnement réel isolé et preuves obligatoires |
+| `docs/audit-senior-dev-2026-08.md` | Rapport d'audit Senior Developer & preuves de test runtime | Lire les refactorisations et l'audit SEO IA générative |
 | `docs/audit-wordpress-dashboard-2026-08-19.md` | Constats et recette du vrai back-office local | Comprendre les corrections du shell admin |
 | `docs/partikulier-theme-admin-shell-2026-08-19.zip` | Archive documentaire du shell admin | Référence historique, pas le paquet principal à installer |
 | `CHANGELOG.md` | Historique fonctionnel et limites connues | Lire avant toute modification |

@@ -153,7 +153,7 @@ class Partikulier_SEO {
 				155
 			);
 		}
-		if ( is_page( 'deposer-une-annonce' ) ) {
+		if ( is_page( 'deposer-une-annonce' ) || is_page_template( array( 'page-deposer-annonce.php', 'templates/page-deposer-annonce.php' ) ) ) {
 			return self::limit(
 				__( 'Déposez gratuitement votre annonce immobilière entre particuliers en quelques étapes simples et vérifiées.', 'partikulier' ),
 				155
@@ -176,7 +176,8 @@ class Partikulier_SEO {
 	 * Directive robots : index,follow sauf pages inutiles.
 	 */
 	public static function robots_directive() {
-		if ( is_search() || is_404() || is_attachment() || is_page( array( 'deposer-une-annonce', 'mes-annonces' ) ) ) {
+		$noindex_pages = apply_filters( 'partikulier_noindex_pages', array( 'deposer-une-annonce', 'mes-annonces' ) );
+		if ( is_search() || is_404() || is_attachment() || is_page( $noindex_pages ) || is_page_template( array( 'page-deposer-annonce.php', 'templates/page-deposer-annonce.php', 'page-mes-annonces.php', 'templates/page-mes-annonces.php' ) ) ) {
 			return 'noindex,follow';
 		}
 		if ( is_paged() ) {

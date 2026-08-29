@@ -149,7 +149,9 @@ class Partikulier_Cache {
 	private static function is_private_path() {
 		$path = isset( $_SERVER['REQUEST_URI'] ) ? wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
 		$path = trim( (string) $path, '/' );
-		if ( in_array( $path, array( 'deposer-une-annonce', 'mes-annonces', 'sitemap.xml', 'robots.txt', 'xmlrpc.php' ), true ) ) {
+		$default_excluded = array( 'deposer-une-annonce', 'mes-annonces', 'sitemap.xml', 'robots.txt', 'xmlrpc.php' );
+		$excluded = function_exists( 'apply_filters' ) ? apply_filters( 'partikulier_cache_excluded_paths', $default_excluded ) : $default_excluded;
+		if ( in_array( $path, $excluded, true ) ) {
 			return true;
 		}
 		return 0 === strpos( $path, 'wp-admin/' ) || 0 === strpos( $path, 'wp-json/' );
@@ -163,13 +165,15 @@ class Partikulier_Cache {
 		$dir    = trailingslashit( $upload['basedir'] ) . self::DIR_NAME;
 
 		$host = isset( $_SERVER['HTTP_HOST'] ) ? preg_replace( '/[^a-z0-9.\-]/i', '', strtolower( $_SERVER['HTTP_HOST'] ) ) : 'default';
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ) : '/';
-		$uri  = '/' === $uri ? 'index' : trim( str_replace( array( '..', '/' ), array( '', '_' ), $uri ), '_' );
+		$raw_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ) : '/';
+		$clean_uri = '/' === $raw_uri ? 'index' : trim( str_replace( array( '..', '/' ), array( '', '_' ), $raw_uri ), '_' );
+		$hash = md5( $host . '_' . $raw_uri );
+		$slug = mb_substr( $clean_uri, 0, 50 );
 		$lang = '';
 		if ( defined( 'WPLANG' ) && WPLANG ) {
 			$lang = WPLANG . '_';
 		}
-		return rtrim( $dir, '/' ) . '/' . $lang . $host . '_' . $uri . '.html';
+		return rtrim( $dir, '/' ) . '/' . $lang . $host . '_' . $slug . '_' . $hash . '.html';
 	}
 
 	/**
@@ -188,7 +192,10 @@ class Partikulier_Cache {
 			if ( is_user_logged_in() || ! empty( $_SERVER['HTTP_AUTHORIZATION'] ) ) {
 				return false;
 			}
-			if ( self::is_private_path() || is_page( array( 'deposer-une-annonce', 'mes-annonces' ) ) ) {
+			if ( self::is_private_path() ) {
+				return false;
+			}
+			if ( function_exists( 'is_page' ) && isset( $GLOBALS['wp_query'] ) && ( is_page( array( 'deposer-une-annonce', 'mes-annonces' ) ) || is_page_template( array( 'page-deposer-annonce.php', 'templates/page-deposer-annonce.php', 'page-mes-annonces.php', 'templates/page-mes-annonces.php' ) ) ) ) {
 				return false;
 			}
 		$cookie_header = isset( $_SERVER['HTTP_COOKIE'] ) ? (string) $_SERVER['HTTP_COOKIE'] : '';
